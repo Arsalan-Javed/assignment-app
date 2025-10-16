@@ -1,0 +1,125 @@
+<div class="flex min-h-screen">
+
+
+
+  <div class="hidden lg:block lg:w-[20%]">
+    <app-sidebar></app-sidebar>
+  </div>
+  <div class="flex-1 bg-cover bg-center bg-no-repeat" style="background-image: url('images/bg-detail.png')">
+
+    <div class="flex justify-between items-center mb-4 bg-white p-4 relative">
+      <div class="w-full flex gap-5 items-center" (click)="goBack()">
+        <img src="icon/left.png" alt="back" class="w-6 h-6 cursor-pointer block md:hidden" />
+        <div class="flex flex-col gap-2 md:mx-4">
+          <div class="text-lg font-extrabold">Course Details</div>
+          <div class="text-sm font-semibold hidden md:block"><span class="text-[#926F01]">Courses</span> / <span
+              class="text-[#926F01]">Course Details</span> / <span class="text-[#727688]">Exam Details</span></div>
+        </div>
+      </div>
+      <img src="icon/menu.png" alt="" class="cursor-pointer" (click)="toggleMenu()" />
+      <div *ngIf="showMenu"
+        class="absolute right-4 top-12 bg-white border border-gray-200 rounded-lg shadow-lg z-10 w-44 py-2"
+        (click)="$event.stopPropagation()">
+        <button class=" w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex gap-2">
+          <img src="icon/publish.svg" class="w-4 h-4" />
+          <span class="px-2">Publish</span>
+        </button>
+        <button class="flex w-full text-left px-3 py-2 text-sm hover:bg-gray-100 gap-2" (click)="editTopic(exam.id)">
+          <img src="icon/exam-details.svg" class="w-4 h-4" />
+          <span class="px-1">Edit Exam Details</span>
+        </button>
+
+        <button class="flex w-full text-left px-3 py-2 text-sm hover:bg-gray-100 gap-2" (click)="deleteTopic(exam.id)">
+          <img src="icon/delete.svg" class="w-4 h-4" />
+          <span class="px-1">Delete exam</span>
+        </button>
+
+
+
+      </div>
+    </div>
+
+    <div>
+
+      <div class="bg-primary p-4 rounded-2xl m-5">
+        <div class="text-white font-extrabold text-2xl text-center mb-2">
+          Overview of the Periodic Table
+        </div>
+        <div class="flex justify-center gap-2 items-center font-extrabold text-lg">
+          <span class="py-[2px] px-2 bg-white rounded-[36px]">Class 1</span>
+          <span class="py-[2px] px-2 bg-white rounded-[36px] flex items-center gap-1"><img src="images/exam.png"
+              width="20" height="20" /> Exam</span>
+        </div>
+      </div>
+
+      <div class="bg-white m-5 p-3 rounded-[20px] border-[#13151714] border-[4px]">
+        <div class="flex w-full flex-wrap mb-4">
+          <div class="w-1/2 text-sm font-semibold">
+            <div class="text-[#727688]">Start Date</div>
+            <div class="text-[#131517]">
+              {{ exam.startDate | date : "dd/MM/yyyy" }},
+              {{ formatTime(exam.startTime) }}
+            </div>
+          </div>
+          <div class="w-1/2 text-sm font-semibold mb-4">
+            <div class="text-[#727688]">Due Date</div>
+            <div class="text-[#131517]">
+              {{ exam.dueDate | date : "dd/MM/yyyy" }},
+              {{ formatTime(exam.dueTime) }}
+            </div>
+          </div>
+          <div class="w-1/2 text-sm font-semibold mb-4">
+            <div class="text-[#727688]">Publish Date</div>
+            <div class="text-[#131517]">
+              {{ exam.createdAt | date : "dd/MM/yyyy hh:mm a" | uppercase }}
+            </div>
+          </div>
+          <div class="w-1/2 text-sm font-semibold mb-4">
+            <div class="text-[#727688]">Duration</div>
+            <div class="text-[#131517]">
+              {{ (exam.duration / 60) | number:'1.2-2' }} Hrs
+            </div>
+          </div>
+          <div class="w-1/2 text-sm font-semibold mb-4">
+            <div class="text-[#727688]">Status</div>
+            <div class="text-white bg-[#FF7C59] w-fit px-2 py-1 rounded-full">
+              Not Published
+            </div>
+          </div>
+          <div class="w-1/2 text-sm font-semibold mb-4">
+            <div class="text-[#727688]">Submission (%)</div>
+            <div class="text-[#C22207]"> Nil </div>
+          </div>
+        </div>
+
+        <div class="text-sm font-semibold mb-2 text-[#727688]">Description</div>
+        <div class="text-sm font-normal text-justify text-[#131517]">
+          {{ exam.description }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+@if (examFormModal) {
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" (click)="examFormModal = false">
+  <div class="bg-white rounded-t-[20px] md:rounded-[20px] p-6 w-full md:w-[800px] shadow-lg 
+             fixed bottom-0 md:relative md:bottom-auto md:transform-none 
+             md:h-[700px] overflow-y-scroll md:p-4 
+             transition-all duration-300 ease-in-out scrollbar-hide" (click)="$event.stopPropagation()">
+    <div class="flex justify-between mb-5">
+      <div class="text-2xl font-extrabold text-[#1D1F25]">
+        Edit Exam
+      </div>
+      <button (click)="examFormModal = false">
+        <img src="icon/close.png" alt="close" class="w-6 h-6" />
+      </button>
+    </div>
+
+    <app-exam-form [mode]="examFormMode" [exam]="selectedExam" [courseId]="courseId" [weekId]="selectedWeekId!"
+      (formSaved)="examFormModal = false; refreshExam()" ></app-exam-form>
+  </div>
+</div>
+}

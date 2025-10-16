@@ -1,0 +1,12 @@
+<div class="min-h-screen">
+  <div class="flex gap-5 items-center mb-4 bg-white p-4">
+    <img src="icon/left.png" alt="back" class="w-6 h-6 cursor-pointer" (click)="goBack()"/>
+    <div class="text-lg font-extrabold">Topic Title</div>
+  </div>
+    <app-exam-form
+    [exam]="examData"
+    [mode]="mode"
+    [courseId]="courseId"
+    [weekId]="weekId"
+  ></app-exam-form>
+</div>  

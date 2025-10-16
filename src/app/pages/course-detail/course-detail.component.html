@@ -1,0 +1,284 @@
+<div class="flex h-screen">
+  <div class="hidden lg:block lg:w-[20%]">
+    <app-sidebar></app-sidebar>
+  </div>
+  <div class="w-full lg:w-[80%] overflow-y-auto h-screen">
+    <div class="min-h-screen">
+      <div class="flex gap-5 items-center mb-4 bg-white p-4">
+        <img src="icon/left.png" alt="back" class="w-6 h-6 cursor-pointer block md:hidden" />
+        <div class="flex flex-col gap-2 md:mx-4">
+          <div class="text-lg font-extrabold">Course Details</div>
+          <div class="text-sm font-semibold hidden md:block"><span class="text-[#926F01]">Courses</span> / <span
+              class="text-[#727688]">Course Details</span></div>
+        </div>
+
+      </div>
+      <!-- Header card -->
+      <div class="bg-[#F3F8FB] rounded-2xl border-2 border-[#13151714] flex items-center justify-center mx-8 my-6">
+        <div class="bg-[#FFFFFF99] pl-3 rounded-l-2xl" *ngIf="course.icon">
+          <img [src]="course.icon" alt="" />
+        </div>
+        <div class="flex-1 p-5">
+          <h1 class="text-lg font-semibold">Chemistry</h1>
+          <p class="text-sm">Completed</p>
+          <div class="mt-2">
+            <div class="w-full bg-[#1315171F] h-2 rounded">
+              <div class="h-2 rounded bg-[#4299F7]" [style.width.%]="course.completion || 80"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mx-8 my-4 text-[#727688] font-extrabold">
+        <h2>by {{ course.teachers }}</h2>
+      </div>
+      <div class="mx-8 my-2 text-[#131517] font-semibold flex gap-3">
+        <span class="py-2 px-4 rounded-full bg-[#E1D8F2]">
+          level {{ course.level }}</span>
+        <span class="py-2 px-4 rounded-full bg-[#F2DCD8]">Class {{ course.className }}</span>
+      </div>
+
+      <div class="flex items-center justify-between px-6 py-4 rounded-lg">
+        <h2 class="text-lg font-bold text-gray-800">All Topics</h2>
+
+        <div class="relative">
+          <div class="flex items-center gap-2">
+            <span>
+            Import / Export
+          </span>
+          <img src="icon/menu.png" alt="menu"  class="bg-[#FED143] text-white px-1 py-1 rounded-lg cursor-pointer text-sm font-medium hover:bg-[#eeb007] transition-colors"  (click)="toggleImportExportMenu()"/>
+          </div>
+          
+
+          <div *ngIf="showImportExportMenu"
+            class="absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+            <button (click)="exportData()" class="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100">
+               Export JSON
+            </button>
+            <label class="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100 cursor-pointer">
+               Import JSON
+              <input type="file" accept=".json" hidden (change)="importData($event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mx-8 my-2 text-[#727688] font-semibold font-sm flex items-center gap-3">
+        SPRING SEMESTER 2023-2024
+        <img src="icon/chevron-forward.png" alt="forword" class="bg-[#FED143] rounded-full p-1" />
+      </div>
+
+      <div class="mt-4 flex flex-col gap-3 mx-8 md:hidden">
+        <div class="flex justify-between items-center" *ngFor="let item of topics">
+          <div class="flex items-center gap-2">
+            <img [src]="item.icon" [alt]="item.label" class="w-8 h-8" />
+            <span class="px-2">{{ item.label }}</span>
+          </div>
+          <div class="text-sm bg-[#F4E8E0] px-2 py-1 rounded-full">
+            {{ item.count }}
+          </div>
+        </div>
+      </div>
+
+
+      <!-- All Topics -->
+      <div class="mt-4 mx-6  flex-col gap-3 md:grid md:grid-cols-2 md:gap-8 hidden">
+        <div *ngFor="let item of topics" class="flex flex-col md:flex-row md:items-center md:gap-4 gap-1">
+          <!-- Icon -->
+          <img [src]="item.icon" [alt]="item.label" class="w-10 h-10 md:w-8 md:h-8 flex-shrink-0" />
+
+          <!-- Content -->
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="flex justify-between items-center">
+              <div>
+                <div class="text-sm font-semibold text-[#131517]">{{ item.label }}</div>
+                <div class="text-xs text-[#727688]">{{ item.status }}</div>
+              </div>
+              <div class="text-[12px] bg-[#F4E8E0] text-[#664B3A] px-2 py-[2px] rounded-full">
+                {{ item.count }}/{{ item.total }}
+              </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="h-[5px] bg-gray-200 rounded-full overflow-hidden">
+              <div class="h-full bg-green-400 transition-all duration-300" [style.width.%]="item.progress"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+
+
+      <!-- Week selector (simple prev/next) -->
+      @if (selectedWeekId) {
+      <div class="m-8 flex items-center gap-3 bg-[#FFF7DD] p-2 rounded-xl">
+        <button (click)="onPreviousWeek()">
+          <img src="icon/chervon-back.png" alt="" />
+        </button>
+
+        <div class="flex-1">
+          <div class="bg-[#FED143] p-3 rounded-xl shadow">
+            <div class="font-normal text-xs text-[#131517] text-center">
+              <span class="font-extrabold">{{
+                store.getWeek(selectedWeekId)()?.label
+                }}</span>
+              {{ store.getWeek(selectedWeekId)()?.start }} —
+              {{ store.getWeek(selectedWeekId)()?.end }}
+            </div>
+          </div>
+        </div>
+        <button (click)="onNextWeek()">
+          <img src="icon/chevron-forward.png" alt="" />
+        </button>
+      </div>
+      <div class="mx-8 text-lg font-extrabold text-[#1D1F25]">
+        {{ store.getWeek(selectedWeekId)()?.label }}
+      </div>
+      <div class="mx-8 mt-2 text-base font-extrabold text-[#1D1F25]">
+        Description
+      </div>
+      <div class="mx-8 text-base font-normal text-[#656B7E]">
+        {{ store.getWeek(selectedWeekId)()?.description }}
+      </div>
+
+      }
+      <!-- Filters -->
+      <div class="mt-4 mx-8 flex gap-2 bg-[#FFF7DD] p-2 rounded-xl font-extrabold text-sm text-[#131517]">
+        <button class="px-3 py-1 rounded w-1/2" [class.bg-[#FED143]]="filter === 'all'" (click)="setFilter('all')">
+          All
+        </button>
+        <button class="px-3 py-1 rounded-lg w-1/2 flex items-center justify-center gap-2"
+          [class.bg-[#FED143]]="filter === 'todo'" (click)="setFilter('todo')">
+          <span>Todo</span>
+          <span class="bg-[#EC2001] text-white w-5 h-5 rounded-full flex items-center justify-center">{{ todoExamsCount
+            }}</span>
+        </button>
+      </div>
+      <div class="mx-8 my-2 flex items-center justify-center gap-2">
+        @for (item of topics; track $index) {
+        <div
+          class="cursor-pointer py-1 px-2 rounded-full text-[#131517] font-extrabold text-sm border-t-[2px] border-r-[2px] border-b-[4px] border-l-[2px] border-[#E5E6E7]"
+          (click)="selectTopic(item)">
+          {{ item.label }}
+        </div>
+        }
+      </div>
+
+      <!-- Exams list -->
+      <div class="my-4 mx-8">
+        @if (selectedTopic.count > 0) {
+
+        <div class="flex items-center gap-3 flex-wrap p-4 mb-3">
+          @for (item of todoExams; track $index) {
+          <div class="flex flex-col items-center gap-3 w-[155px] h-[152px] p-5">
+            <div class="bg-white p-2 rounded-[32px] border-[8px] border-[#EEECE7] relative">
+              <img [src]="selectedTopic.icon" class="w-[52px] h-[52px]" />
+              <div class="absolute top-0 right-0">
+                <img src="icon/menu.png" alt="menu" (click)="toggleMenu(item.id)"
+                  class="w-5 h-5 bg-[#FED143] rounded-full p-1" />
+                <div *ngIf="showMenu === item.id"
+                  class="absolute right-0 top-7 bg-white border border-gray-200 rounded-lg shadow-lg z-10 w-36">
+                  <button class="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100"
+                    (click)="detailTopic(item.id)">
+                    👁 <span class="px-2">Open</span>
+                  </button>
+                  <button class="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100"
+                    (click)="editTopic(item.id)">
+                    ✏️ <span class="px-1">Edit</span>
+                  </button>
+                  <button class="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100"
+                    (click)="deleteTopic(item.id)">
+                    🗑️ <span class="px-1">Delete</span>
+                  </button>
+                  <button *ngIf="filter === 'all' && !item.isTodo"
+                    class="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100"
+                    (click)="markAsDoneTopic(item.id)">
+                    ✔️ <span class="px-1">Mark as Todo</span>
+                  </button>
+
+
+                </div>
+              </div>
+              <div
+                class="absolute bottom-[-5px] left-1/2 -translate-x-1/2 translate-y-1/2 bg-primary text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                New
+              </div>
+            </div>
+            <div class="font-semibold text-xs text-[#1D1F25] text-center">
+              {{ item.title }}
+            </div>
+          </div>
+          }
+        </div>
+
+        <div
+          class="p-1 text-lg font-extrabold text-[#131517] w-full flex items-center justify-center gap-2 rounded-xl border-b-[4px] border-t-[1px] border-r-[1px] border-l-[1px] border-[#FED143]"
+          (click)="showModal = true">
+          <img src="icon/pluse.png" alt="" /> Add more
+        </div>
+        } @else {
+        <div class="flex flex-col items-center justify-center gap-3">
+          <img src="images/generic_no_data.svg" alt="no data" />
+          <div class="text-lg font-extrabold text-[#131517]">
+            No {{ selectedTopic.label }} Added
+          </div>
+          <div class="font-semibold text-base text-[#727688]">
+            As soon as teacher uploads it will come here
+          </div>
+          <div
+            class="p-1 text-lg font-extrabold text-[#131517] w-full flex items-center justify-center rounded-xl border-b-[4px] border-t-[1px] border-r-[1px] border-l-[1px] border-[#FED143]"
+            (click)="showModal = true">
+            Add
+          </div>
+        </div>
+
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (showModal && selectedTopic) {
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" (click)="showModal = false">
+  <div class="bg-white rounded-t-[20px] md:rounded-[20px] p-6 w-full md:w-[700px] shadow-lg 
+             fixed bottom-0 md:relative md:bottom-auto md:transform-none 
+              md:h-auto md:p-4 
+             transition-all duration-300 ease-in-out" (click)="$event.stopPropagation()">
+    <div class="flex justify-between mb-5">
+      <div class="text-2xl font-extrabold text-[#1D1F25]">Select Type</div>
+      <button (click)="showModal = false">
+        <img src="icon/close.png" alt="close" class="w-6 h-6" />
+      </button>
+    </div>
+    <div (click)="addNew()"
+      class="text-xl font-bold mb-4 flex items-center border-4 rounded-xl border-[#1315170A] p-2 gap-2 cursor-pointer hover:bg-[#FFF7DD]">
+      <img [src]="selectedTopic.icon" alt="" />
+      <span>{{ selectedTopic.label }}</span>
+    </div>
+  </div>
+</div>
+}
+
+
+
+@if (examFormModal) {
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" (click)="examFormModal = false">
+  <div class="bg-white rounded-t-[20px] md:rounded-[20px] p-6 w-full md:w-[800px] shadow-lg 
+           fixed bottom-0 md:relative md:bottom-auto md:transform-none 
+           md:h-[700px] overflow-y-scroll md:p-4 
+           transition-all duration-300 ease-in-out scrollbar-hide" (click)="$event.stopPropagation()">
+    <div class="flex justify-between mb-5">
+      <div class="text-2xl font-extrabold text-[#1D1F25]">
+        {{ examFormMode === 'new' ? 'Create Exam' : 'Edit Exam' }}
+      </div>
+      <button (click)="examFormModal = false">
+        <img src="icon/close.png" alt="close" class="w-6 h-6" />
+      </button>
+    </div>
+
+    <app-exam-form [mode]="examFormMode" [exam]="selectedExam" [courseId]="courseId" [weekId]="selectedWeekId!"
+      (formSaved)="examFormModal = false">
+    </app-exam-form>
+  </div>
+</div>
+}
