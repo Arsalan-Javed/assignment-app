@@ -133,7 +133,7 @@ export class CourseDetailComponent {
   get todoExamsCount(): number {
     return this.store
       .exams()
-      .filter((e) => e.courseId === this.courseId && e.isTodo).length;
+      .filter((e) => e.courseId === this.courseId && e.weekId == this.selectedWeekId && e.isTodo).length;
   }
   get todoExams(): Exam[] {
     const exams = this.store

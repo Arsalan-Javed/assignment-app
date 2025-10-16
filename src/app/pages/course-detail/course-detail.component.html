@@ -150,8 +150,9 @@
         <button class="px-3 py-1 rounded-lg w-1/2 flex items-center justify-center gap-2"
           [class.bg-[#FED143]]="filter === 'todo'" (click)="setFilter('todo')">
           <span>Todo</span>
-          <span class="bg-[#EC2001] text-white w-5 h-5 rounded-full flex items-center justify-center">{{ todoExamsCount
-            }}</span>
+          @if (todoExamsCount > 0) {
+            <span class="bg-[#EC2001] text-white w-5 h-5 rounded-full flex items-center justify-center">{{ todoExamsCount  }}</span>
+          }
         </button>
       </div>
       <div class="mx-8 my-2 flex items-center justify-center gap-2">
