@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ExamFormComponent } from '../../components/exam-form/exam-form.component';
 import { CommonModule, Location } from '@angular/common';
 import { Exam } from '../../models/exam.model';
@@ -17,11 +17,12 @@ export class ExamCreateComponent {
   examId?: string;
   examData?: Exam;
 
+   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  public dataStore = inject(DataStoreService);
+  public location = inject(Location);
+
   constructor(
-    private location: Location,
-    private route: ActivatedRoute,
-    private router: Router,
-    private dataStore: DataStoreService
   ) {
     this.courseId = this.route.snapshot.paramMap.get('courseId')!;
     this.weekId = this.route.snapshot.paramMap.get('weekId')!;

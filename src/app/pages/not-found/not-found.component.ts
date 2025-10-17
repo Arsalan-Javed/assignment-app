@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
@@ -20,7 +20,7 @@ import { Router } from '@angular/router';
   `,
 })
 export class NotFoundComponent {
-  constructor(private router: Router) {}
+  private router = inject(Router);
   goHome() {
     this.router.navigate(['']);
   }

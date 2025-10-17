@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -27,11 +27,9 @@ export class ExamFormComponent implements OnInit {
   attempts = [1, 2, 3, 4, 5, 6];
   maxDescLength = 500;
 
-  constructor(
-    private fb: FormBuilder,
-    private router: Router,
-    private dataStore: DataStoreService
-  ) {}
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private dataStore = inject(DataStoreService);
 
   ngOnInit() {
     this.examForm = this.fb.group(

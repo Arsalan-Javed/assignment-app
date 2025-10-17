@@ -40,8 +40,7 @@ export function seedInitialData(): { courses: Course[], weeks: Week[], exams: Ex
   }
 
   // sample exam in week 2
-  const sampleExamStart = new Date(weeks[1].start + 'T09:00:00');
-  const sampleDue = new Date(weeks[1].start + 'T11:00:00');
+
   const exams: Exam[] = [
     {
       id: uid('ex-'),

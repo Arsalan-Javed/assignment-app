@@ -8,7 +8,7 @@
   <div class="flex-1 bg-cover bg-center bg-no-repeat" style="background-image: url('images/bg-detail.png')">
 
     <div class="flex justify-between items-center mb-4 bg-white p-4 relative">
-      <div class="w-full flex gap-5 items-center" (click)="goBack()">
+      <div class="w-full flex gap-5 items-center" role="button" tabindex="0" (click)="goBack()" (keydown.enter)="goBack()">
         <img src="icon/left.png" alt="back" class="w-6 h-6 cursor-pointer block md:hidden" />
         <div class="flex flex-col gap-2 md:mx-4">
           <div class="text-lg font-extrabold">Course Details</div>
@@ -16,21 +16,28 @@
               class="text-[#926F01]">Course Details</span> / <span class="text-[#727688]">Exam Details</span></div>
         </div>
       </div>
-      <img src="icon/menu.png" alt="" class="cursor-pointer" (click)="toggleMenu()" />
+      <button type="button" aria-label="Open menu" [attr.aria-expanded]="showMenu" class="cursor-pointer p-1 bg-transparent border-0" (click)="toggleMenu()" (keydown.enter)="toggleMenu()" (keydown.space)="$event.preventDefault(); toggleMenu()">
+        <img src="icon/menu.png" alt="" class="pointer-events-none" />
+      </button>
       <div *ngIf="showMenu"
         class="absolute right-4 top-12 bg-white border border-gray-200 rounded-lg shadow-lg z-10 w-44 py-2"
-        (click)="$event.stopPropagation()">
-        <button class=" w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex gap-2">
-          <img src="icon/publish.svg" class="w-4 h-4" />
+        (click)="$event.stopPropagation()"
+        (keydown.enter)="$event.stopPropagation()"
+        (keydown.space)="$event.stopPropagation()"
+        tabindex="0"
+        role="menu"
+        aria-label="More actions">
+        <button type="button" role="menuitem" class=" w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex gap-2">
+          <img src="icon/publish.svg" class="w-4 h-4" alt="Publish" />
           <span class="px-2">Publish</span>
         </button>
-        <button class="flex w-full text-left px-3 py-2 text-sm hover:bg-gray-100 gap-2" (click)="editTopic(exam.id)">
-          <img src="icon/exam-details.svg" class="w-4 h-4" />
+        <button type="button" role="menuitem" class="flex w-full text-left px-3 py-2 text-sm hover:bg-gray-100 gap-2" (click)="editTopic(exam.id)" (keydown.enter)="editTopic(exam.id)" (keydown.space)="editTopic(exam.id); $event.preventDefault()">
+          <img src="icon/exam-details.svg" class="w-4 h-4" alt="Edit exam details" />
           <span class="px-1">Edit Exam Details</span>
         </button>
 
-        <button class="flex w-full text-left px-3 py-2 text-sm hover:bg-gray-100 gap-2" (click)="deleteTopic(exam.id)">
-          <img src="icon/delete.svg" class="w-4 h-4" />
+        <button type="button" role="menuitem" class="flex w-full text-left px-3 py-2 text-sm hover:bg-gray-100 gap-2" (click)="deleteTopic(exam.id)" (keydown.enter)="deleteTopic(exam.id)" (keydown.space)="deleteTopic(exam.id); $event.preventDefault()">
+          <img src="icon/delete.svg" class="w-4 h-4" alt="Delete exam" />
           <span class="px-1">Delete exam</span>
         </button>
 
@@ -47,8 +54,8 @@
         </div>
         <div class="flex justify-center gap-2 items-center font-extrabold text-lg">
           <span class="py-[2px] px-2 bg-white rounded-[36px]">Class 1</span>
-          <span class="py-[2px] px-2 bg-white rounded-[36px] flex items-center gap-1"><img src="images/exam.png"
-              width="20" height="20" /> Exam</span>
+          <span class="py-[2px] px-2 bg-white rounded-[36px] flex items-center gap-1">
+            <img src="images/exam.png" alt="exam" width="20" height="20" /> Exam</span>
         </div>
       </div>
 
@@ -104,21 +111,29 @@
 
 
 @if (examFormModal) {
-<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" (click)="examFormModal = false">
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" 
+     (click)="examFormModal = false"
+     (keydown.escape)="examFormModal = false"
+     tabindex="0"
+     role="dialog"
+     aria-modal="true">
   <div class="bg-white rounded-t-[20px] md:rounded-[20px] p-6 w-full md:w-[800px] shadow-lg 
              fixed bottom-0 md:relative md:bottom-auto md:transform-none 
              md:h-[700px] overflow-y-scroll md:p-4 
-             transition-all duration-300 ease-in-out scrollbar-hide" (click)="$event.stopPropagation()">
+             transition-all duration-300 ease-in-out scrollbar-hide" 
+       (click)="$event.stopPropagation()"
+       (keydown)="$event.stopPropagation()"
+       tabindex="0">
     <div class="flex justify-between mb-5">
       <div class="text-2xl font-extrabold text-[#1D1F25]">
         Edit Exam
       </div>
-      <button (click)="examFormModal = false">
+      <button (click)="examFormModal = false" (keydown.enter)="examFormModal = false">
         <img src="icon/close.png" alt="close" class="w-6 h-6" />
       </button>
     </div>
 
-    <app-exam-form [mode]="examFormMode" [exam]="selectedExam" [courseId]="courseId" [weekId]="selectedWeekId!"
+    <app-exam-form [mode]="examFormMode" [exam]="selectedExam ?? undefined" [courseId]="courseId" [weekId]="selectedWeekId!"
       (formSaved)="examFormModal = false; refreshExam()" ></app-exam-form>
   </div>
 </div>

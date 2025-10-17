@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataStoreService } from '../../services/data-store.service';
@@ -13,13 +13,13 @@ import { ExamFormComponent } from '../../components/exam-form/exam-form.componen
   imports: [CommonModule, SidebarComponent, ExamFormComponent],
   templateUrl: './exam-detail.component.html',
 })
-export class ExamDetailComponent {
+export class ExamDetailComponent implements OnInit {
   exam!: Exam;
   showMenu = false;
   showModal: string | null = null;
   examFormModal = false;
   examFormMode: 'new' | 'edit' = 'new';
-  selectedExam: any = null;
+  selectedExam: Exam | null = null;
   isMobile = window.innerWidth < 768;
   courseId!: string;
   selectedWeekId!: string | null;
@@ -59,12 +59,12 @@ export class ExamDetailComponent {
   ];
   selectedTopic: Topic = this.topics[3];
 
-  constructor(
-    public store: DataStoreService,
-    private route: ActivatedRoute,
-    private location: Location,
-    private router: Router
-  ) {}
+   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  public store = inject(DataStoreService);
+  public location = inject(Location);
+
+
 
   ngOnInit() {
     const examId = this.route.snapshot.paramMap.get('examId')!;

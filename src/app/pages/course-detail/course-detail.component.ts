@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { DataStoreService } from '../../services/data-store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Week } from '../../models/week.model';
@@ -8,15 +8,14 @@ import { Topic } from '../../models/topic.model';
 import { Exam } from '../../models/exam.model';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 import { ExamFormComponent } from '../../components/exam-form/exam-form.component';
-import { NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
+
 
 @Component({
   selector: 'app-course-detail',
   imports: [CommonModule, SidebarComponent, ExamFormComponent],
   templateUrl: './course-detail.component.html',
 })
-export class CourseDetailComponent {
+export class CourseDetailComponent implements OnInit {
   courseId!: string;
   selectedWeekId!: string | null;
   filter: 'all' | 'todo' = 'all';
@@ -24,11 +23,11 @@ export class CourseDetailComponent {
   showModal = false;
   examFormModal = false;
   examFormMode: 'new' | 'edit' = 'new';
-  selectedExam: any = null;
+  selectedExam: Exam | null | undefined = null;
   showMenu: string | null = null;
   isMobile = window.innerWidth < 768;
   showImportExportMenu = false;
-  breadcrumb: string = '';
+  breadcrumb = '';
   topics: Topic[] = [
     {
       icon: 'images/video.png',
@@ -64,10 +63,12 @@ export class CourseDetailComponent {
     },
   ];
   selectedTopic: Topic = this.topics[3];
+
+   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  public store = inject(DataStoreService);
   constructor(
-    public store: DataStoreService,
-    private route: ActivatedRoute,
-    private router: Router
+   
   ) {
     this.course = this.store
       .courses()
@@ -148,7 +149,7 @@ export class CourseDetailComponent {
 
     return exams; // 'all'
   }
-  selectTopic(topic: any) {
+  selectTopic(topic: Topic) {
     this.selectedTopic = topic;
   }
   addNew() {
@@ -232,7 +233,7 @@ importData(event: Event) {
       this.store.importJSON(json);
       alert('✅ Data imported successfully!');
       window.location.reload();
-    } catch (err) {
+    } catch {
       alert('❌ Failed to import JSON file');
     }
   };

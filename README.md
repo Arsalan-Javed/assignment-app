@@ -34,17 +34,23 @@ npm -v
 npm install -g @angular/cli@19
 
 # Clone the project
-git clone https://github.com/<your-username>/<your-repo-name>.git
+git clone https://github.com/Arsalan-Javed/iFIGHT-MVP.git
 
 # Move into project directory
-cd <your-repo-name>
+cd iFIGHT-MVP
 
 # Install project dependencies
 npm install
 
 # Start the development server
-ng serve
+npm run start
 
 # Build app for production server
-ng build --configuration production
+npm run build-prod
+
+# Test App using jest automtion test cases
+npm run test
+
+# Run Eslint to check code quality
+npm run lint
 
